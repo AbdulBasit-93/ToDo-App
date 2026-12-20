@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do App</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --brand:#2e8bea; --brand-dark:#1a5fb4; --line:#e6ebf2; --done:#9aa6b5;
+    --green:#2e9e5b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    background:linear-gradient(160deg,#1a5fb4,#2e8bea 60%,#8cc8ff);
+    display:flex; justify-content:center; align-items:flex-start; padding:48px 16px;
+  }
+  .wrap{width:100%; max-width:560px;}
+  .card{
+    background:var(--card); border-radius:20px; padding:32px 30px;
+    box-shadow:0 20px 60px rgba(10,30,70,.25);
+  }
+  h1{margin:0 0 4px; font-size:30px; color:var(--ink);}
+  .sub{margin:0 0 22px; color:var(--muted); font-size:15px;}
+  form.add{display:flex; gap:10px; margin-bottom:24px;}
+  input[type=text]{
+    flex:1; padding:14px 16px; font-size:16px; border:2px solid var(--line);
+    border-radius:12px; outline:none; transition:border-color .15s;
+  }
+  input[type=text]:focus{border-color:var(--brand);}
+  button{cursor:pointer; border:none; font-size:15px; border-radius:12px;}
+  .add button{
+    background:var(--brand-dark); color:#fff; padding:0 22px; font-weight:600;
+  }
+  .add button:hover{background:#15508f;}
+  ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  li{
+    display:flex; align-items:center; gap:14px; padding:14px 16px;
+    border:1px solid var(--line); border-radius:12px; background:#fbfcfe;
+  }
+  li .title{flex:1; font-size:17px; color:var(--ink);}
+  li.done .title{color:var(--done); text-decoration:line-through;}
+  .check{
+    width:26px; height:26px; border-radius:50%; border:2px solid var(--brand);
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    padding:0; color:#fff; font-size:15px; line-height:1;
+  }
+  li.done .check{background:var(--green); border-color:var(--green);}
+  .del{background:transparent; color:#c05b5b; font-size:20px; padding:4px 8px; line-height:1;}
+  .del:hover{color:#8f1d1d;}
+  .empty{text-align:center; color:var(--muted); padding:26px 0; font-size:16px;}
+  .count{margin-top:20px; text-align:center; color:var(--muted); font-size:14px;}
+  .count b{color:var(--brand-dark);}
+  button.plain{all:unset; cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>My To-Do App</h1>
+    <p class="sub">Add a task, press Enter, and it shows up in your list.</p>
+
+    <form class="add" action="/add" method="post">
+      <input type="text" name="title" placeholder="What do you need to do?" autofocus autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+
+    <ul>
+      {% for task in tasks %}
+      <li class="{{ 'done' if task['done'] else '' }}">
+        <form action="/toggle/{{ task['id'] }}" method="post">
+          <button class="check" type="submit" title="Mark done">{{ '✓' if task['done'] else '' }}</button>
+        </form>
+        <span class="title">{{ task['title'] }}</span>
+        <form action="/delete/{{ task['id'] }}" method="post">
+          <button class="del" type="submit" title="Delete">&times;</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="empty" style="justify-content:center;">No tasks yet — add your first one above.</li>
+      {% endfor %}
+    </ul>
+
+    <p class="count"><b>{{ pending }}</b> task{{ '' if pending == 1 else 's' }} left to do</p>
+  </div>
+</div>
+</body>
+</html>
